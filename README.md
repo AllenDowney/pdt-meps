@@ -12,9 +12,9 @@ AHRQ's survey of health care use, expenditures, sources of payment and insurance
 
 ## Terms of use
 
-The terms are at https://meps.ahrq.gov/mepsweb/data_stats/download_data_files.jsp. Allen Downey reviewed the terms on 2026-11-20: the metadata, the documentation and the common-format data ship, with this notice:
+AHRQ's data use agreement is in each file's documentation (section A): the data may be used only for statistical reporting and analysis, no one may try to identify anyone in the data, and the data may not be linked with individually identifiable records except from MEPS or the National Health Interview Survey (and that only in an AHRQ, NCHS or Census data center). The MEPS copyright notice (https://meps.ahrq.gov/mepsweb/copyright.jsp) says AHRQ's published material is in the public domain and asks users to cite AHRQ and MEPS as the source. The metadata, the documentation and the common-format data ship (decided 2026-11-20; the basis reviewed 2026-11-29). AHRQ's requested credit:
 
-> Source: Agency for Healthcare Research and Quality, Medical Expenditure Panel Survey, Household Component, public use files. Use is subject to AHRQ's Data Use Agreement: the data may be used only for statistical reporting and analysis, and users must not attempt to identify any person or link the data to identifiable records.
+> Source: Agency for Healthcare Research and Quality, Medical Expenditure Panel Survey, Household Component, public use files.
 
 ## How to get the data
 
