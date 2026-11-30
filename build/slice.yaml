@@ -23,6 +23,8 @@ fyc_variables:
   VARSTR: categorical
   VARPSU: categorical
   PERWT{yy}F: weight
+  # Added 2026-11-29 (Task 81): AHRQ says the SAQ items below (AD...42, K6SUM42, PHQ242) are analyzed with this weight.
+  SAQWT{yy}F: weight
   AGE{yy}X: continuous
   AGELAST: continuous
   SEX: categorical

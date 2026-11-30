@@ -14,11 +14,17 @@ Where each field comes from (STANDARD.md §3):
 - label, codes and labels with their counts, ranges: the codebook (publisher)
 - which codes are missing, and why: the documentation's table of reserved codes (publisher,
   section 2.2, Table 1); the types are read from its definitions
+  (-15 in 2022, which that year's table omits, by its codebook label: rule meps_reserved_codes)
 - which codes occur, availability counts, storage type: the data file
-- measure: build/slice.yaml (hand, Claude, Task 64), fyc variables only
+- valid ranges: the data (the codebook prints frequency bins); ages top-coded at 85, as the documentation says
+- measure: build/slice.yaml (hand, Claude, Task 64), fyc variables; otherwise rule meps_variable_kind
+- variable type: rule meps_variable_kind, from the name and the Source column of the documentation's
+  appendix ("Constructed" is computed, a question number is a response); IMPFLAG flags the visits file's
+  imputed expenditure variables
 - links between years: rule meps_year_suffix, from AHRQ's naming convention (documentation
   section 2.4): a name ending in the year's two digits is the same item in the next year's file
-  with the next year's digits, unless an alteration renames it with a new _Myy suffix
+  with the next year's digits, unless an alteration renames it with a new _Myy suffix; the two
+  codebook entries are compared (pdt.diff), with the year itself masked, and every difference listed
 - scale signatures: the shared library's rule (pdt.derived)
 """
 
@@ -33,19 +39,21 @@ import yaml
 
 try:
     from pdt.derived import scale_signatures
+    from pdt.diff import compare_pair, relations as link_relations
 except ImportError:
     import os
     import sys
     sys.path.insert(0, str(Path(os.environ.get("PDT", Path(__file__).resolve().parents[2] / "PublicDataToolkit"))
                            / "lib"))
     from pdt.derived import scale_signatures
+    from pdt.diff import compare_pair, relations as link_relations
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 INTERIM = ROOT / "data" / "interim"
 META = ROOT / "metadata"
 DATASET = "meps"
-RULE_VERSION = "0.1"
+RULE_VERSION = "0.2"
 
 # ---------------------------------------------------------------- the documentation
 
@@ -76,6 +84,48 @@ NAME = re.compile(r"^Name:\s+(\S+)\s*$")
 FIELD = re.compile(r"^(Description|Format|Type|Start|End):\s+(.*?)\s*$")
 NUM = r"-?\$?-?[\d,]*\.?\d+"
 VALUE = re.compile(rf"^\s{{2,}}(?P<code>{NUM}(?:\s*-\s*{NUM})?)(?:\s+(?P<label>.*?))?\s{{2,}}(?P<unw>[\d,]+)\s+(?P<w>[\d,.]+)\s*$")
+# Entries printed with only the unweighted column (the SAQ items, the weights, K6SUM42).
+VALUE_UNWEIGHTED = re.compile(rf"^\s{{2,}}(?P<code>{NUM}(?:\s*-\s*{NUM})?)(?:\s+(?P<label>.*?))?\s{{2,}}(?P<unw>[\d,]+)\s*$")
+
+
+def appendix_sources(doc_text, names):
+    """The Source column of the documentation's appendix (A1): for each variable, where AHRQ says it comes from
+    ("Constructed", "Assigned in sampling", "CAPI derived", "CP Section (Edited)", or question numbers such as
+    "RE80, 650" and "SAQ Q9a")."""
+    out = {}
+    for line in doc_text.splitlines():
+        parts = re.split(r"\s{2,}", line.strip())
+        if len(parts) >= 3 and parts[0] in names and parts[0] not in out:
+            out[parts[0]] = parts[-1]
+    return out
+
+
+QUESTION_SOURCE = re.compile(r"^(SAQ Q|[A-Z]{2}\s?\d)")
+IDENTIFIERS = {"DUPERSID", "DUID", "PID", "EVNTIDX", "FFEEIDX"}
+ADMINISTRATIVE = {"PANEL", "EVENTRN", "MPCELIG", "MPCDATA"}
+TOP_CODED_85 = {"AGE{yy}X", "AGE53X", "AGELAST"}
+
+
+def kind_of(name, template, source):
+    """Rule meps_variable_kind: (variable_type, measure or None) from the name and the appendix's Source column.
+    Weights (PERWT, SAQWT), VARSTR and VARPSU, the IDs assigned in sampling, panel and round, IMPFLAG; then
+    "Constructed" is computed and a question number is a response. Other sources ("Assigned in sampling" for
+    REGION, "CAPI derived", "CP Section (Edited)") give no type."""
+    if re.match(r"^(PERWT|SAQWT)\d\dF$", name):
+        return "weight", "weight"
+    if name in ("VARSTR", "VARPSU"):
+        return "design", "categorical"
+    if name in IDENTIFIERS:
+        return None, "identifier"
+    if name == "IMPFLAG":
+        return "imputation_flag", None
+    if name in ADMINISTRATIVE:
+        return "administrative", None
+    if source == "Constructed":
+        return "computed", None
+    if source and QUESTION_SOURCE.match(source):
+        return "response", None
+    return None, None
 
 
 def parse_codebook(text):
@@ -102,7 +152,10 @@ def parse_codebook(text):
         if line.strip().startswith("Total:"):
             cur = None
             continue
-        m = VALUE.match(line)
+        m = VALUE.match(line) or (VALUE_UNWEIGHTED.match(line) if cur.get("unweighted_only") else None)
+        if "Unweighted" in line:
+            cur["unweighted_only"] = "Weighted" not in line
+            continue
         if m:
             raw = m.group("code").strip()
             rm = re.fullmatch(rf"({NUM})\s*-\s*({NUM})", raw)
@@ -129,7 +182,7 @@ def as_range(code):
 
 # ---------------------------------------------------------------- build
 
-def build_record(release, table, entry, col, sources, reserved, doc_page, measure, spec):
+def build_record(release, table, entry, col, sources, reserved, doc_page, measure, spec, appendix, template, names):
     rec = {"dataset": DATASET, "release": release, "table": table, "name": entry["name"]}
     if entry["fields"].get("Description"):
         rec["label"] = entry["fields"]["Description"]
@@ -149,6 +202,14 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
         item = {"code": code, "label": v["label"], "kind": "valid", "n": v["n"]}
         if code in RESERVED and code in reserved:
             item["kind"], item["missing_types"] = "missing", RESERVED[code][0]
+        elif code == -15 and (v["label"] or "").upper() == "CANNOT BE COMPUTED":
+            # The 2022 documentation's table of reserved codes omits -15, but the codebook labels it with the
+            # table's own words, and the 2023 and 2024 tables define it.
+            item["kind"], item["missing_types"] = "missing", RESERVED[code][0]
+            item["origin"] = {"origin": "rule", "rule": "meps_reserved_codes", "rule_version": RULE_VERSION,
+                              "note": "This year's table of reserved codes doesn't list -15; the codebook labels it "
+                                      "\"CANNOT BE COMPUTED\", and the 2023 and 2024 tables define -15 so: "
+                                      "\"Cannot be computed: value cannot be derived from data\"."}
         elif isinstance(code, int) and code < 0 and v["label"]:
             # A labeled negative code that this year's table of reserved codes doesn't list. (An
             # unlabeled negative value is a value: FAMINC23 lists a family income of -230.)
@@ -160,7 +221,15 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
     if values:
         rec["values"] = values
     if ranges:
-        rec["valid_range"] = {"min": min(a for a, _ in ranges), "max": max(b for _, b in ranges)}
+        # The codebook prints frequency bins ("0-4 AGE", "$1 - $812"), not a range; the record takes the range of
+        # the values in the data that aren't listed codes (rule meps_range_from_data).
+        listed_codes = {v["code"] for v in values}
+        nums = [x for x in pd.to_numeric(col.dropna(), errors="coerce").dropna() if x not in listed_codes]
+        lo, hi = (min(nums), max(nums)) if nums else (min(a for a, _ in ranges), max(b for _, b in ranges))
+        rec["valid_range"] = {"min": int(lo) if float(lo).is_integer() else float(lo),
+                              "max": int(hi) if float(hi).is_integer() else float(hi)}
+        if template in TOP_CODED_85 and rec["valid_range"]["max"] == 85:
+            rec["valid_range"]["top_coded"] = True
     counts = collections.Counter()
     if rec["storage_type"] != "string":
         for k, c in col.value_counts(dropna=False).items():
@@ -177,6 +246,31 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
                                "note": "n counts the cases whose code isn't a reserved code."}}
     if measure:
         fields["measure"] = {"origin": "hand", "author": spec["author"], "date": spec["date"]}
+    vtype, kind_measure = kind_of(entry["name"], template, appendix.get(entry["name"]))
+    kind_note = {"origin": "rule", "rule": "meps_variable_kind", "rule_version": RULE_VERSION, "source": sources["doc"],
+                 "note": "From the name (PERWT and SAQWT weights, VARSTR and VARPSU, IDs, panel and round, IMPFLAG) "
+                         "and the Source column of the documentation's appendix: \"Constructed\" is computed, a "
+                         "question number is a response."
+                         + (f" Source: \"{appendix[entry['name']]}\"." if entry["name"] in appendix else "")}
+    if vtype:
+        rec["variable_type"] = vtype
+        fields["variable_type"] = kind_note
+    if kind_measure and not measure:
+        rec["measure"] = kind_measure
+        fields["measure"] = kind_note
+    if vtype == "imputation_flag":
+        yy = f"{int(release) % 100:02d}"
+        rec["flag_for"] = [n for n in names if re.match(rf"^OB[A-Z]{{2}}{yy}X$", n)]
+        fields["flag_for"] = {"origin": "publisher", "source": sources["doc"],
+                              "note": "AHRQ: \"IMPFLAG is a six-category variable that indicates whether the event "
+                                      "contains complete HC or MPC data, was fully or partially imputed\"; the "
+                                      "appendix lists the imputed expenditure variables it covers."}
+    if "valid_range" in rec:
+        fields["valid_range"] = {"origin": "data_file", "source": sources["data"],
+                                 "note": "The smallest and largest values in the data, apart from listed codes; the "
+                                         "codebook prints frequency bins, not a range."
+                                         + (" AHRQ: ages were \"top-coded at 85 years of age\"."
+                                            if rec["valid_range"].get("top_coded") else "")}
     rec["provenance"] = {"record": {"origin": "publisher", "source": sources["codebook"],
                                     "location": f"p. {entry['page']}"}, "fields": fields}
     if missing:
@@ -218,7 +312,8 @@ def main():
             sources = {"codebook": f"meps-{release}-{table}-codebook", "doc": f"meps-{release}-{table}-doc",
                        "data": f"meps-{release}-{table}-data"}
             entries = parse_codebook((INTERIM / f"{f}cb.txt").read_text())
-            reserved, doc_page = reserved_codes((INTERIM / f"{f}doc.txt").read_text())
+            doc_text = (INTERIM / f"{f}doc.txt").read_text()
+            reserved, doc_page = reserved_codes(doc_text)
             _, meta = pyreadstat.read_dta(str(INTERIM / f"{f}.dta"), metadataonly=True)
             cols = {c.upper(): c for c in meta.column_names}
             coverage.append(f"- {release}/{table} ({f}): {meta.number_rows:,} rows, {len(cols)} columns, "
@@ -226,8 +321,11 @@ def main():
                             f"in the codebook only: {sorted(set(entries) - set(cols))[:8]}; reserved codes {reserved}")
             if table == "fyc":
                 wanted = {t.replace("{yy}", yy).upper(): m for t, m in spec["fyc_variables"].items()}
+                template = {t.replace("{yy}", yy).upper(): t for t in spec["fyc_variables"]}
             else:
                 wanted = {n: None for n in cols}
+                template = {n: stem(n, int(release)) for n in cols}
+            appendix = appendix_sources(doc_text, set(wanted))
             missing = sorted(set(wanted) - set(cols))
             if missing:
                 report.append(("coverage", f"{release}/{table}: slice names not in the data: {missing}"))
@@ -239,7 +337,8 @@ def main():
                     report.append(("coverage", f"{release}/{table} `{c}`: no codebook entry"))
                     continue
                 rec, rep = build_record(release, table, e, frame[c], sources, reserved, doc_page,
-                                        wanted[c.upper()], spec)
+                                        wanted[c.upper()], spec, appendix, template[c.upper()],
+                                        [n.upper() for n in use])
                 records[(release, table)].append(rec)
                 report += rep
             write_jsonl(META / "releases" / release / table / "variables.jsonl", records[(release, table)])
@@ -252,17 +351,32 @@ def main():
     print(f"{sum(len(v) for v in records.values())} records, {len(links)} links; see build/report.md")
 
 
+def masked(rec, year):
+    """The record with its year written as YYYY or YY in the label and code labels ("TOTAL HEALTH CARE EXP 24",
+    "AGE AS OF 12/31/24"), so the comparison doesn't count the year itself as a change."""
+    yy = f"{year % 100:02d}"
+    def m(text):
+        return re.sub(rf"\b{year}\b", "YYYY", re.sub(rf"(?<![0-9]){yy}(?![0-9])", "YY", text)) if text else text
+    out = dict(rec, label=m(rec.get("label")))
+    if rec.get("values"):
+        out["values"] = [dict(v, label=m(v.get("label"))) for v in rec["values"]]
+    return out
+
+
 def year_links(records, spec):
     releases = sorted(spec["releases"])
     links = []
     for a, b in zip(releases, releases[1:]):
         for table in ("fyc", "ob"):
             by_stem_a = {stem(r["name"], int(a)): r["name"] for r in records[(a, table)]}
+            recs_a = {r["name"]: r for r in records[(a, table)]}
             for r in records[(b, table)]:
                 s = stem(r["name"], int(b))
                 if s in by_stem_a:
                     old = by_stem_a[s]
-                    rel = ["same_item"] + (["renamed"] if old != r["name"] else [])
+                    rel = link_relations(compare_pair(masked(recs_a[old], int(a)), masked(r, int(b))))
+                    if old != r["name"]:
+                        rel = rel + ["renamed"]
                     links.append({
                         "from": {"release": a, "table": table, "name": old},
                         "to": {"release": b, "table": table, "name": r["name"]},
@@ -270,8 +384,11 @@ def year_links(records, spec):
                         "origin": {"origin": "rule", "rule": "meps_year_suffix", "rule_version": RULE_VERSION,
                                    "source": f"meps-{b}-{table}-doc",
                                    "note": "AHRQ's naming convention (documentation section 2.4): a name ending in "
-                                           "the year's digits names the same item each year; an alteration adds a "
-                                           "new _Myy suffix, which this rule doesn't match."}})
+                                           "the year's digits names the same item each year, so the rule links "
+                                           "names that differ only in those digits, then compares the two codebook "
+                                           "entries (label, codes and their labels, range) and lists every difference "
+                                           "as a change. An alteration adds a new _Myy suffix, which this rule "
+                                           "doesn't match, so altered variables aren't linked."}})
     return links
 
 

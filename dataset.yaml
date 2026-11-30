@@ -1,58 +1,77 @@
 # The dataset, its terms and its releases (STANDARD.md §2.1, §8).
 # Schema: PublicDataToolkit/schema/dataset.schema.json. Edited by hand.
-standard_version: "0.1"
+# Terms are decided by a person, never by an agent (STANDARD.md §8). Recorded 2026-11-20 (PublicDataToolkit
+# Task 64); the basis was drafted on 2026-11-29 for review with the site (Task 81).
+standard_version: '0.1'
 id: meps
-title: "Medical Expenditure Panel Survey, Household Component (MEPS-HC)"
+title: Medical Expenditure Panel Survey, Household Component (MEPS-HC)
+short_title: MEPS
 kind: survey
 publisher:
-  name: "Agency for Healthcare Research and Quality (AHRQ)"
-  url: "https://www.ahrq.gov/"
-url: "https://meps.ahrq.gov/mepsweb/"
-description: "AHRQ\u0027s survey of health care use, expenditures, sources of payment and insurance coverage of the US civilian noninstitutionalized population, from overlapping two-year panels, released as annual person-level and event-level files."
-citation: "Agency for Healthcare Research and Quality. Medical Expenditure Panel Survey, Household Component. Rockville, MD."
-# Terms are decided by a person, never by an agent (STANDARD.md §8). Recorded by Claude
-# (PublicDataToolkit Task 64), 2026-11-20; Allen Downey decided them on 2026-11-20.
+  name: Agency for Healthcare Research and Quality (AHRQ)
+  short_name: AHRQ
+  url: https://www.ahrq.gov/
+url: https://meps.ahrq.gov/mepsweb/
+description: The Medical Expenditure Panel Survey's Household Component is AHRQ's survey of health care use, spending,
+  sources of payment and health insurance in the US civilian noninstitutionalized population. Each panel of households,
+  drawn from the National Health Interview Survey, is interviewed five times over two years, and two panels overlap
+  in each data year. AHRQ releases each year's data as a person-level file (the full-year consolidated file) and
+  event-level files, one per kind of care, linked by the person identifier DUPERSID.
+citation: 'Agency for Healthcare Research and Quality. Medical Expenditure Panel Survey, Household Component, [file
+  number and name, e.g. HC-256: 2024 Full Year Consolidated Data File]. Rockville, MD: Agency for Healthcare Research
+  and Quality, [year of release].'
 terms:
   url: https://meps.ahrq.gov/mepsweb/data_stats/download_data_files.jsp
-  summary: 'What AHRQ says (each file''s documentation, section A, "Data Use Agreement"): "Individual
-    identifiers have been removed from the micro-data contained in these files. Nevertheless, under Sections 308
-    (d) and 903 (c) of the Public Health Service Act ... data collected by [AHRQ] and/or [NCHS] may not be used
-    for any purpose other than the purpose for which they were supplied; any effort to determine the identity of
-    any reported cases is prohibited by law." Users agree: "No one is to use the data in this dataset in any way
-    except for statistical reporting and analysis"; to report and not use an identity discovered inadvertently;
-    and "No one will attempt to link this dataset with individually identifiable records from any datasets other
-    than the Medical Expenditure Panel Survey or the National Health Interview Survey", with MEPS-NHIS linkage only
-    in an AHRQ, NCHS or Census data center. "By using these data, you signify your agreement to comply ..." "The
-    AHRQ requests that users cite AHRQ and the Medical Expenditure Panel Survey as the data source." The agreement
-    says nothing about redistributing the files; the download pages have no login or click-through. The documentation
-    is a federal work.'
+  summary: 'AHRQ''s data use agreement (each file''s documentation, section A): the data may be used only for statistical
+    reporting and analysis; any effort to learn the identity of anyone in the data is prohibited by law, and an
+    identity discovered inadvertently must not be used or told to anyone, and must be reported to AHRQ; no one may
+    link the data with individually identifiable records from any data set other than MEPS or the National Health
+    Interview Survey, and MEPS-NHIS linkage only in an AHRQ, NCHS or Census data center. Using the data signifies
+    agreement. AHRQ asks users to cite AHRQ and the Medical Expenditure Panel Survey as the data source.'
   data: ship
   documentation: ship
   metadata: ship
   llm_processing: allowed
   reviewed_by: Allen Downey
-  reviewed_on: '2026-11-20'
-  notice: "Source: Agency for Healthcare Research and Quality, Medical Expenditure Panel Survey, Household Component, public use files. Use is subject to AHRQ's Data Use Agreement: the data may be used only for statistical reporting and analysis, and users must not attempt to identify any person or link the data to identifiable records."
+  reviewed_on: '2026-11-29'
+  notice: 'Source: Agency for Healthcare Research and Quality, Medical Expenditure Panel Survey, Household Component,
+    public use files. Use is subject to AHRQ''s Data Use Agreement: the data may be used only for statistical reporting
+    and analysis, and users must not attempt to identify any person or link the data to identifiable records.'
+  basis: 'The MEPS copyright notice (https://meps.ahrq.gov/mepsweb/copyright.jsp) says: "The Agency for Healthcare
+    Research and Quality (AHRQ) is a federal government agency and everything published, both in hard copy and electronically,
+    is in the public domain, except for previously copyrighted photographs and illustrations. This public domain
+    material is free for use without specific permission, although it is requested that the user cite AHRQ and the
+    Medical Expenditure Panel Survey as the source." The data files, codebooks and documentation are published by
+    AHRQ on that site, so they and pdt-meps''s records of them may be shared. pdt-meps cites AHRQ and MEPS on every
+    page and in every data file''s notice.'
 dimensions:
   wave:
     label: year
-    note: One data year per release; persons come from two overlapping panels.
+    note: 'One release per data year. Each year''s persons come from two overlapping panels (2023: Panels 27 and
+      28; 2024: 28 and 29); 2022 has three, because AHRQ extended Panel 24 to a third and fourth year.'
 design:
   weights:
   - PERWT24F
+  - SAQWT24F
   strata: VARSTR
   psu: VARPSU
-  note: Each release names its own year's weight.
+  note: Each release names its own year's weights; the year's two digits are in the name.
 releases:
 - id: '2022'
-  label: 'MEPS 2022: HC-243 (full year consolidated) and HC-239G (office-based visits)'
+  label: MEPS 2022
   status: current
   design:
     weights:
     - PERWT22F
+    - SAQWT22F
     strata: VARSTR
     psu: VARPSU
-    note: The person weight for 2022, in both files; the visits file's VARSTR and VARPSU are the person's.
+    note: 'PERWT22F is the person weight. It is 0 for persons who weren''t in scope and responding for all of their
+      time in scope during the year; AHRQ makes national estimates from persons with a positive weight. For the
+      self-administered questionnaire (SAQ) items (ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242), AHRQ
+      says to use SAQWT22F, the SAQ weight; persons without a positive SAQ weight have those items set to -1. AHRQ:
+      Taylor-series linearization with VARSTR and VARPSU is the most common way to estimate standard errors; the
+      files have no replicate weights.'
   sources:
   - meps-2022-fyc-data
   - meps-2022-fyc-codebook
@@ -62,13 +81,15 @@ releases:
   - meps-2022-ob-doc
   tables:
   - id: fyc
-    label: 'Persons: full year consolidated file'
+    label: Persons (full-year consolidated file)
     sources:
     - meps-2022-fyc-data
     - meps-2022-fyc-codebook
     - meps-2022-fyc-doc
     key:
     - DUPERSID
+    description: One row per person in the 2022 sample (Panels 24 (extended), 26 and 27), including persons with
+      a person weight of 0. pdt-meps includes 38 of the file's variables.
   - id: ob
     label: Office-based medical provider visits
     sources:
@@ -81,15 +102,33 @@ releases:
     - columns:
       - DUPERSID
       table: fyc
+      description: the person's row in the person file, with the same DUPERSID
+    description: One row per office-based visit in 2022 reported for a person in the person file; persons with no
+      such visits have no rows. The file is taken whole.
+    design:
+      weights:
+      - PERWT22F
+      strata: VARSTR
+      psu: VARPSU
+      note: 'The person weight PERWT22F, VARSTR and VARPSU are on this file, copied from the person''s row. AHRQ:
+        "Estimates of total visits are the sum of the weight variable (PERWT22F) across relevant event records,
+        whereas estimates of other variables must be weighted by PERWT22F to be nationally representative." Visits
+        of persons with a weight of 0 are in the file.'
 - id: '2023'
-  label: 'MEPS 2023: HC-251 (full year consolidated) and HC-248G (office-based visits)'
+  label: MEPS 2023
   status: current
   design:
     weights:
     - PERWT23F
+    - SAQWT23F
     strata: VARSTR
     psu: VARPSU
-    note: The person weight for 2023, in both files; the visits file's VARSTR and VARPSU are the person's.
+    note: 'PERWT23F is the person weight. It is 0 for persons who weren''t in scope and responding for all of their
+      time in scope during the year; AHRQ makes national estimates from persons with a positive weight. For the
+      self-administered questionnaire (SAQ) items (ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242), AHRQ
+      says to use SAQWT23F, the SAQ weight; persons without a positive SAQ weight have those items set to -1. AHRQ:
+      Taylor-series linearization with VARSTR and VARPSU is the most common way to estimate standard errors; the
+      files have no replicate weights.'
   sources:
   - meps-2023-fyc-data
   - meps-2023-fyc-codebook
@@ -99,13 +138,15 @@ releases:
   - meps-2023-ob-doc
   tables:
   - id: fyc
-    label: 'Persons: full year consolidated file'
+    label: Persons (full-year consolidated file)
     sources:
     - meps-2023-fyc-data
     - meps-2023-fyc-codebook
     - meps-2023-fyc-doc
     key:
     - DUPERSID
+    description: One row per person in the 2023 sample (Panels 27 and 28), including persons with a person weight
+      of 0. pdt-meps includes 38 of the file's variables.
   - id: ob
     label: Office-based medical provider visits
     sources:
@@ -118,15 +159,33 @@ releases:
     - columns:
       - DUPERSID
       table: fyc
+      description: the person's row in the person file, with the same DUPERSID
+    description: One row per office-based visit in 2023 reported for a person in the person file; persons with no
+      such visits have no rows. The file is taken whole.
+    design:
+      weights:
+      - PERWT23F
+      strata: VARSTR
+      psu: VARPSU
+      note: 'The person weight PERWT23F, VARSTR and VARPSU are on this file, copied from the person''s row. AHRQ:
+        "Estimates of total visits are the sum of the weight variable (PERWT23F) across relevant event records,
+        whereas estimates of other variables must be weighted by PERWT23F to be nationally representative." Visits
+        of persons with a weight of 0 are in the file.'
 - id: '2024'
-  label: 'MEPS 2024: HC-256 (full year consolidated) and HC-254G (office-based visits)'
+  label: MEPS 2024
   status: current
   design:
     weights:
     - PERWT24F
+    - SAQWT24F
     strata: VARSTR
     psu: VARPSU
-    note: The person weight for 2024, in both files; the visits file's VARSTR and VARPSU are the person's.
+    note: 'PERWT24F is the person weight. It is 0 for persons who weren''t in scope and responding for all of their
+      time in scope during the year; AHRQ makes national estimates from persons with a positive weight. For the
+      self-administered questionnaire (SAQ) items (ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242), AHRQ
+      says to use SAQWT24F, the SAQ weight; persons without a positive SAQ weight have those items set to -1. AHRQ:
+      Taylor-series linearization with VARSTR and VARPSU is the most common way to estimate standard errors; the
+      files have no replicate weights.'
   sources:
   - meps-2024-fyc-data
   - meps-2024-fyc-codebook
@@ -136,13 +195,15 @@ releases:
   - meps-2024-ob-doc
   tables:
   - id: fyc
-    label: 'Persons: full year consolidated file'
+    label: Persons (full-year consolidated file)
     sources:
     - meps-2024-fyc-data
     - meps-2024-fyc-codebook
     - meps-2024-fyc-doc
     key:
     - DUPERSID
+    description: One row per person in the 2024 sample (Panels 28 and 29), including persons with a person weight
+      of 0. pdt-meps includes 38 of the file's variables.
   - id: ob
     label: Office-based medical provider visits
     sources:
@@ -155,3 +216,16 @@ releases:
     - columns:
       - DUPERSID
       table: fyc
+      description: the person's row in the person file, with the same DUPERSID
+    description: One row per office-based visit in 2024 reported for a person in the person file; persons with no
+      such visits have no rows. The file is taken whole.
+    design:
+      weights:
+      - PERWT24F
+      strata: VARSTR
+      psu: VARPSU
+      note: 'The person weight PERWT24F, VARSTR and VARPSU are on this file, copied from the person''s row. AHRQ:
+        "Estimates of total visits are the sum of the weight variable (PERWT24F) across relevant event records,
+        whereas estimates of other variables must be weighted by PERWT24F to be nationally representative." Visits
+        of persons with a weight of 0 are in the file.'
+scope: selected variables of the person file and the office-based visits file whole, for each data year

@@ -1,7 +1,7 @@
 {
- "pdt_version": "0.2.1",
- "inputs_sha256": "6cca4735a40d735dcb51d4a9245f37f11aca9b54216a2dff12f378fd1c31c7ad",
- "generator_sha256": "5bd837fcfa83e3bb04c37847b6e1662f093b130380ce5a4ef1067334b670c30d",
+ "pdt_version": "0.2.6",
+ "inputs_sha256": "7670ca9fa9f541d03dfac68ea4c3024f355742acad9ec06ec741151ee9c85d0a",
+ "generator_sha256": "2fcd048f45b3dea8a69792e087e403eaa4d25e6b00d13b71730d62c9c9357e63",
  "dataset": "meps",
  "max_tokens": 20000,
  "shards": [
@@ -20,22 +20,22 @@
    "releases": [
     "2022"
    ],
-   "n_in_scope": 37,
+   "n_in_scope": 38,
    "rule_versions": {},
    "notes": [],
-   "count": 37,
+   "count": 38,
    "files": [
     {
      "path": "shards/table/2022-fyc.jsonl",
      "form": "jsonl",
-     "variables": 37,
-     "tokens": 6997
+     "variables": 38,
+     "tokens": 9638
     },
     {
      "path": "shards/table/2022-fyc.txt",
      "form": "txt",
-     "variables": 37,
-     "tokens": 725
+     "variables": 38,
+     "tokens": 742
     }
    ]
   },
@@ -63,7 +63,7 @@
      "path": "shards/table/2022-ob.jsonl",
      "form": "jsonl",
      "variables": 46,
-     "tokens": 9102
+     "tokens": 10175
     },
     {
      "path": "shards/table/2022-ob.txt",
@@ -88,22 +88,22 @@
    "releases": [
     "2023"
    ],
-   "n_in_scope": 37,
+   "n_in_scope": 38,
    "rule_versions": {},
    "notes": [],
-   "count": 37,
+   "count": 38,
    "files": [
     {
      "path": "shards/table/2023-fyc.jsonl",
      "form": "jsonl",
-     "variables": 37,
-     "tokens": 6709
+     "variables": 38,
+     "tokens": 8446
     },
     {
      "path": "shards/table/2023-fyc.txt",
      "form": "txt",
-     "variables": 37,
-     "tokens": 721
+     "variables": 38,
+     "tokens": 737
     }
    ]
   },
@@ -131,7 +131,7 @@
      "path": "shards/table/2023-ob.jsonl",
      "form": "jsonl",
      "variables": 45,
-     "tokens": 8516
+     "tokens": 9458
     },
     {
      "path": "shards/table/2023-ob.txt",
@@ -156,22 +156,22 @@
    "releases": [
     "2024"
    ],
-   "n_in_scope": 37,
+   "n_in_scope": 38,
    "rule_versions": {},
    "notes": [],
-   "count": 37,
+   "count": 38,
    "files": [
     {
      "path": "shards/table/2024-fyc.jsonl",
      "form": "jsonl",
-     "variables": 37,
-     "tokens": 6672
+     "variables": 38,
+     "tokens": 8410
     },
     {
      "path": "shards/table/2024-fyc.txt",
      "form": "txt",
-     "variables": 37,
-     "tokens": 721
+     "variables": 38,
+     "tokens": 737
     }
    ]
   },
@@ -199,7 +199,7 @@
      "path": "shards/table/2024-ob.jsonl",
      "form": "jsonl",
      "variables": 45,
-     "tokens": 8524
+     "tokens": 9465
     },
     {
      "path": "shards/table/2024-ob.txt",
@@ -237,7 +237,7 @@
     "2023",
     "2024"
    ],
-   "n_in_scope": 247,
+   "n_in_scope": 250,
    "rule_versions": {
     "scale_signature_from_valid_labels": "0.2"
    },
@@ -248,7 +248,7 @@
      "path": "shards/scale/yes-no.jsonl",
      "form": "jsonl",
      "variables": 30,
-     "tokens": 7050
+     "tokens": 7667
     },
     {
      "path": "shards/scale/yes-no.txt",
@@ -263,8 +263,8 @@
  "across_releases": [
   {
    "path": "variables.txt",
-   "variables": 83,
-   "tokens": 1866
+   "variables": 94,
+   "tokens": 2047
   }
  ]
 }
