@@ -20,6 +20,7 @@ description: The Medical Expenditure Panel Survey's Household Component is AHRQ'
 citation: 'Agency for Healthcare Research and Quality. Medical Expenditure Panel Survey, Household Component, [file
   number and name, e.g. HC-256: 2024 Full Year Consolidated Data File]. Rockville, MD: Agency for Healthcare Research
   and Quality, [year of release].'
+citation_note: AHRQ asks users to cite AHRQ and the Medical Expenditure Panel Survey as the source and gives no form; this one names both and the file.
 terms:
   url: https://meps.ahrq.gov/mepsweb/data_stats/download_data_files.jsp
   summary: 'AHRQ''s data use agreement (each file''s documentation, section A): the data may be used only for statistical
@@ -34,6 +35,7 @@ terms:
   llm_processing: allowed
   reviewed_by: Allen Downey
   reviewed_on: '2026-11-29'
+  notice_required: false
   notice: 'Source: Agency for Healthcare Research and Quality, Medical Expenditure Panel Survey, Household Component, public use files.'
   basis: 'The MEPS copyright notice (https://meps.ahrq.gov/mepsweb/copyright.jsp) says: "The Agency for Healthcare
     Research and Quality (AHRQ) is a federal government agency and everything published, both in hard copy and electronically,
