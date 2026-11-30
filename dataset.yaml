@@ -55,7 +55,12 @@ design:
   - SAQWT24F
   strata: VARSTR
   psu: VARPSU
-  note: Each release names its own year's weights; the year's two digits are in the name.
+  note: 'Each release names its own year''s weights; the year''s two digits are in the name. Pooling years, AHRQ
+    (HC-256 documentation, section 3.11): "When pooling ... the year 2019 and beyond with any earlier year, use the
+    pooled linkage PUF HC-036, which contains the proper variance structure." Each year''s weights total that year''s
+    population. On trends, AHRQ (section 3.13): "there are uncertainties associated with 2020, 2021, and 2022 data
+    quality", and analysts "are advised to exercise caution when interpreting these estimates, particularly for
+    trend analyses".'
 releases:
 - id: '2022'
   label: MEPS 2022

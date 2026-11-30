@@ -179,10 +179,10 @@ sources:
   - '2024'
   redistribution: ship
   acquisition: automated
-  fetched_on: '2026-11-20'
-  bytes: 5803860
-  sha256: 653891861ec18574b07f576915e6f9e423263fc947610dc34e1bd176feff7b40
-  note: A zip holding the .dta; the build reads it unzipped in data/interim/.
+  fetched_on: '2026-11-29'
+  bytes: 5793875
+  sha256: 81a14caebc57fe3eb71b0e47bea7c113091d756e09c4c1b95c74e309da78aca5
+  note: "A zip holding the .dta; the build reads it unzipped in data/interim/. AHRQ's Update #1 (2026-11-23) revised POVLEV24 for 168 records, a variable pdt-meps doesn't include; fetched again 2026-11-29."
 - id: meps-2024-fyc-codebook
   title: 'MEPS HC-256: 2024 Full Year Consolidated Data File, codebook'
   kind: codebook
@@ -193,9 +193,9 @@ sources:
   - '2024'
   redistribution: ship
   acquisition: automated
-  fetched_on: '2026-11-20'
-  bytes: 3905395
-  sha256: c5f0de30624e7337559f9b14a535b3b20118769e2eea074ee54103cf4f168885
+  fetched_on: '2026-11-29'
+  bytes: 3910666
+  sha256: 59fb023d88b2ac0b31f13203c341febe02e5fa1874dc85cd5e36ba2166145cc1
 - id: meps-2024-fyc-doc
   title: 'MEPS HC-256: 2024 Full Year Consolidated Data File, documentation'
   kind: other
@@ -206,9 +206,9 @@ sources:
   - '2024'
   redistribution: ship
   acquisition: automated
-  fetched_on: '2026-11-20'
-  bytes: 1708629
-  sha256: 6ec7be64973abaf62dd3c0d0569a602b2d872a82d45c60dbc998daacd8075777
+  fetched_on: '2026-11-29'
+  bytes: 2067271
+  sha256: 7b141ea743c6543c049cc814791f98910a9a478ed9ee47e5ff3dcdcad9e88b7c
   note: 'The documentation: the Data Use Agreement (section A), reserved codes (section 2.2, Table 1) and the naming
     convention (section 2.4).'
 - id: meps-2024-ob-data
@@ -248,9 +248,9 @@ sources:
   - '2024'
   redistribution: ship
   acquisition: automated
-  fetched_on: '2026-11-20'
-  bytes: 452794
-  sha256: da51c44f8f6cf2f8701a5282dac34ef70089ffc7988ba37837c56fc5d346ff51
+  fetched_on: '2026-11-29'
+  bytes: 537388
+  sha256: 647bb65d5a3bb82135dd41fe3ec577ac3823d783b56908163fe6164c38a493d1
   note: 'The documentation: the Data Use Agreement (section A), reserved codes (section 2.2, Table 1) and the naming
     convention (section 2.4).'
 - id: meps-hc256-page
@@ -263,8 +263,8 @@ sources:
   - '2024'
   redistribution: ship
   acquisition: automated
-  fetched_on: '2026-11-20'
-  bytes: 56789
-  sha256: 8d5d1f45e46535ae76a0805aa0521e406fb3ea0dbca7b7521f0d6ef4bdac13bc
+  fetched_on: '2026-11-29'
+  bytes: 59222
+  sha256: 39b1d09581b04d0c8db1ca5892dbee8ccba18aabc5881eb4881c90f8cb14b7a3
   note: 'The download page: no login, click-through or terms; the terms are in each file''s documentation (section
     A).'

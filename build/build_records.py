@@ -110,6 +110,10 @@ SAQ_ITEMS = {"ADNERV42", "ADHOPE42", "ADDPRS42", "ADPCFL42", "K6SUM42", "PHQ242"
 SAQ_ROUNDS = {"2022": "Panel 27 Round 2, Panel 26 Round 4, and Panel 24 Round 8",
               "2023": "Panel 27 Round 4 and Panel 28 Round 2",
               "2024": "Panel 28 Round 4 and Panel 29 Round 2"}
+# AHRQ's sentence on -15 in the SAQ items, by year (documentation, the PSAQ section).
+SAQ_MINUS_15 = {"2022": "When a gate question answer was left missing (-15), follow-up variable answers were left as reported.",
+                "2023": "When a gate question answer was set to Cannot be Computed (-15), follow-up variable answers were left as reported.",
+                "2024": "When a gate question answer was left missing (-15), follow-up variable answers were left as reported."}
 # What AHRQ's documentation says a constructed score is (section on the SAQ's mental-health items).
 DOC_DESCRIPTIONS = {
     "K6SUM42": "The index, called K6SUM42, is a summation of the values of the six variables above. The higher the value "
@@ -215,7 +219,15 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
             continue
         code = code_value(v["code"])
         item = {"code": code, "label": v["label"], "kind": "valid", "n": v["n"]}
-        if code in RESERVED and code in reserved:
+        if code == -15 and entry["name"] in SAQ_ITEMS and entry["name"] not in DOC_DESCRIPTIONS:
+            # On an SAQ item (not the constructed scores), -15 marks an answer left missing.
+            item["kind"], item["missing_types"] = "missing", ["no_answer"]
+            item["origin"] = {"origin": "rule", "rule": "meps_reserved_codes", "rule_version": RULE_VERSION,
+                              "source": sources["doc"],
+                              "note": f"AHRQ, on the SAQ items: \"{SAQ_MINUS_15[release]}\" The rule reads -15 on an "
+                                      "SAQ item as an answer that wasn't given (no_answer); on the constructed scores "
+                                      "(K6SUM42, PHQ242) -15 means the score couldn't be computed."}
+        elif code in RESERVED and code in reserved:
             item["kind"], item["missing_types"] = "missing", RESERVED[code][0]
         elif code == -15 and (v["label"] or "").upper() == "CANNOT BE COMPUTED":
             # The 2022 documentation's table of reserved codes omits -15, but the codebook labels it with the
@@ -270,10 +282,12 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
                              "note": "Chosen when the variables were selected (build/slice.yaml), from the codebook "
                                      "entry's codes and label; no other reason was recorded."}
     if entry["name"] in SAQ_ITEMS:
-        rec["universe"] = (f"This questionnaire was administered in {SAQ_ROUNDS[release]} and was to be completed by "
-                           "each adult (person aged 18 or older) in the family.")
-        rec["universe_plain"] = (f"Adults (18 and older) in {SAQ_ROUNDS[release]}, the rounds that included the "
-                                 "self-administered questionnaire; persons without a positive SAQ weight are -1")
+        # The rounds rotate each year, so they go in the plain text, not in the universe that releases are compared on.
+        rec["universe"] = "[The SAQ] was to be completed by each adult (person aged 18 or older) in the family."
+        rec["universe_plain"] = (f"Adults (18 and older) in the rounds that included the self-administered "
+                                 f"questionnaire ({SAQ_ROUNDS[release]}). Everyone without a positive SAQ weight is -1: "
+                                 "children, and adults who weren't eligible or didn't complete it (SAQELIG, not in "
+                                 "pdt-meps, says who was eligible)")
         fields["universe"] = {"origin": "publisher", "source": sources["doc"],
                               "location": "Weights and Response Rates for the Self-Administered Questionnaire"}
         fields["universe_plain"] = {"origin": "publisher", "source": sources["doc"],
