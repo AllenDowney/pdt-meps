@@ -34,9 +34,7 @@ terms:
   llm_processing: allowed
   reviewed_by: Allen Downey
   reviewed_on: '2026-11-29'
-  notice: 'Source: Agency for Healthcare Research and Quality, Medical Expenditure Panel Survey, Household Component,
-    public use files. Use is subject to AHRQ''s Data Use Agreement: the data may be used only for statistical reporting
-    and analysis, and users must not attempt to identify any person or link the data to identifiable records.'
+  notice: 'Source: Agency for Healthcare Research and Quality, Medical Expenditure Panel Survey, Household Component, public use files.'
   basis: 'The MEPS copyright notice (https://meps.ahrq.gov/mepsweb/copyright.jsp) says: "The Agency for Healthcare
     Research and Quality (AHRQ) is a federal government agency and everything published, both in hard copy and electronically,
     is in the public domain, except for previously copyrighted photographs and illustrations. This public domain
