@@ -1,6 +1,6 @@
 {
  "pdt_version": "0.2.6",
- "inputs_sha256": "7670ca9fa9f541d03dfac68ea4c3024f355742acad9ec06ec741151ee9c85d0a",
+ "inputs_sha256": "294db37b865a210a6157cca13d706f8b35b4f79b05bb3c12374aab5dbd1a3a59",
  "generator_sha256": "2fcd048f45b3dea8a69792e087e403eaa4d25e6b00d13b71730d62c9c9357e63",
  "dataset": "meps",
  "max_tokens": 20000,
@@ -29,13 +29,13 @@
      "path": "shards/table/2022-fyc.jsonl",
      "form": "jsonl",
      "variables": 38,
-     "tokens": 9638
+     "tokens": 10209
     },
     {
      "path": "shards/table/2022-fyc.txt",
      "form": "txt",
      "variables": 38,
-     "tokens": 742
+     "tokens": 841
     }
    ]
   },
@@ -63,7 +63,7 @@
      "path": "shards/table/2022-ob.jsonl",
      "form": "jsonl",
      "variables": 46,
-     "tokens": 10175
+     "tokens": 9943
     },
     {
      "path": "shards/table/2022-ob.txt",
@@ -97,13 +97,13 @@
      "path": "shards/table/2023-fyc.jsonl",
      "form": "jsonl",
      "variables": 38,
-     "tokens": 8446
+     "tokens": 8948
     },
     {
      "path": "shards/table/2023-fyc.txt",
      "form": "txt",
      "variables": 38,
-     "tokens": 737
+     "tokens": 836
     }
    ]
   },
@@ -131,7 +131,7 @@
      "path": "shards/table/2023-ob.jsonl",
      "form": "jsonl",
      "variables": 45,
-     "tokens": 9458
+     "tokens": 9225
     },
     {
      "path": "shards/table/2023-ob.txt",
@@ -165,13 +165,13 @@
      "path": "shards/table/2024-fyc.jsonl",
      "form": "jsonl",
      "variables": 38,
-     "tokens": 8410
+     "tokens": 8925
     },
     {
      "path": "shards/table/2024-fyc.txt",
      "form": "txt",
      "variables": 38,
-     "tokens": 737
+     "tokens": 836
     }
    ]
   },
@@ -199,7 +199,7 @@
      "path": "shards/table/2024-ob.jsonl",
      "form": "jsonl",
      "variables": 45,
-     "tokens": 9465
+     "tokens": 9232
     },
     {
      "path": "shards/table/2024-ob.txt",
@@ -248,7 +248,7 @@
      "path": "shards/scale/yes-no.jsonl",
      "form": "jsonl",
      "variables": 30,
-     "tokens": 7667
+     "tokens": 7548
     },
     {
      "path": "shards/scale/yes-no.txt",
@@ -263,8 +263,8 @@
  "across_releases": [
   {
    "path": "variables.txt",
-   "variables": 94,
-   "tokens": 2047
+   "variables": 106,
+   "tokens": 2532
   }
  ]
 }

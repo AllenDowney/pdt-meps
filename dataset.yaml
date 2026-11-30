@@ -71,7 +71,8 @@ releases:
       self-administered questionnaire (SAQ) items (ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242), AHRQ
       says to use SAQWT22F, the SAQ weight; persons without a positive SAQ weight have those items set to -1. AHRQ:
       Taylor-series linearization with VARSTR and VARPSU is the most common way to estimate standard errors; the
-      files have no replicate weights.'
+      files have no replicate weights. In the data: 684 of the 22,431 persons have a person weight of 0, and 11,299
+      have a positive SAQ weight.'
   sources:
   - meps-2022-fyc-data
   - meps-2022-fyc-codebook
@@ -112,8 +113,8 @@ releases:
       psu: VARPSU
       note: 'The person weight PERWT22F, VARSTR and VARPSU are on this file, copied from the person''s row. AHRQ:
         "Estimates of total visits are the sum of the weight variable (PERWT22F) across relevant event records,
-        whereas estimates of other variables must be weighted by PERWT22F to be nationally representative." Visits
-        of persons with a weight of 0 are in the file.'
+        whereas estimates of other variables must be weighted by PERWT22F to be nationally representative." The
+        file includes the visits of persons with a weight of 0: 1,684 of the 151,263 visits, in the data.'
 - id: '2023'
   label: MEPS 2023
   status: current
@@ -128,7 +129,8 @@ releases:
       self-administered questionnaire (SAQ) items (ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242), AHRQ
       says to use SAQWT23F, the SAQ weight; persons without a positive SAQ weight have those items set to -1. AHRQ:
       Taylor-series linearization with VARSTR and VARPSU is the most common way to estimate standard errors; the
-      files have no replicate weights.'
+      files have no replicate weights. In the data: 456 of the 18,919 persons have a person weight of 0, and 9,776
+      have a positive SAQ weight.'
   sources:
   - meps-2023-fyc-data
   - meps-2023-fyc-codebook
@@ -169,8 +171,8 @@ releases:
       psu: VARPSU
       note: 'The person weight PERWT23F, VARSTR and VARPSU are on this file, copied from the person''s row. AHRQ:
         "Estimates of total visits are the sum of the weight variable (PERWT23F) across relevant event records,
-        whereas estimates of other variables must be weighted by PERWT23F to be nationally representative." Visits
-        of persons with a weight of 0 are in the file.'
+        whereas estimates of other variables must be weighted by PERWT23F to be nationally representative." The
+        file includes the visits of persons with a weight of 0: 1,361 of the 135,096 visits, in the data.'
 - id: '2024'
   label: MEPS 2024
   status: current
@@ -185,7 +187,8 @@ releases:
       self-administered questionnaire (SAQ) items (ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242), AHRQ
       says to use SAQWT24F, the SAQ weight; persons without a positive SAQ weight have those items set to -1. AHRQ:
       Taylor-series linearization with VARSTR and VARPSU is the most common way to estimate standard errors; the
-      files have no replicate weights.'
+      files have no replicate weights. In the data: 457 of the 19,140 persons have a person weight of 0, and 11,608
+      have a positive SAQ weight.'
   sources:
   - meps-2024-fyc-data
   - meps-2024-fyc-codebook
@@ -226,6 +229,6 @@ releases:
       psu: VARPSU
       note: 'The person weight PERWT24F, VARSTR and VARPSU are on this file, copied from the person''s row. AHRQ:
         "Estimates of total visits are the sum of the weight variable (PERWT24F) across relevant event records,
-        whereas estimates of other variables must be weighted by PERWT24F to be nationally representative." Visits
-        of persons with a weight of 0 are in the file.'
+        whereas estimates of other variables must be weighted by PERWT24F to be nationally representative." The
+        file includes the visits of persons with a weight of 0: 1,612 of the 145,818 visits, in the data.'
 scope: selected variables of the person file and the office-based visits file whole, for each data year

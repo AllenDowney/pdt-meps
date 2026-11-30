@@ -1,6 +1,6 @@
 {
  "pdt_version": "0.2.6",
- "inputs_sha256": "7670ca9fa9f541d03dfac68ea4c3024f355742acad9ec06ec741151ee9c85d0a",
+ "inputs_sha256": "294db37b865a210a6157cca13d706f8b35b4f79b05bb3c12374aab5dbd1a3a59",
  "generator_sha256": "2fcd048f45b3dea8a69792e087e403eaa4d25e6b00d13b71730d62c9c9357e63",
  "dataset": "meps",
  "spec": "0.1.0",
@@ -16,8 +16,8 @@
    "variables": 84,
    "untyped": 8,
    "availability": 84,
-   "provenance_fields": 388,
-   "numeric_code_labels": 68,
+   "provenance_fields": 396,
+   "numeric_code_labels": 43,
    "missing_codes": 90,
    "links": 166,
    "derived": 30
@@ -27,8 +27,8 @@
    "variables": 83,
    "untyped": 8,
    "availability": 83,
-   "provenance_fields": 384,
-   "numeric_code_labels": 68,
+   "provenance_fields": 392,
+   "numeric_code_labels": 43,
    "missing_codes": 88,
    "links": 166,
    "derived": 30
@@ -38,8 +38,8 @@
    "variables": 83,
    "untyped": 8,
    "availability": 83,
-   "provenance_fields": 384,
-   "numeric_code_labels": 68,
+   "provenance_fields": 392,
+   "numeric_code_labels": 43,
    "missing_codes": 87,
    "links": 166,
    "derived": 30

@@ -64,7 +64,7 @@ RESERVED = {
     -7: (["refused"], "Refused"),
     -8: (["dk", "no_answer"], "Don't know: did not know, or the information could not be ascertained"),
     -10: (["not_available"], "Top coded: hourly wage or establishment size top-coded for confidentiality"),
-    -15: (["uncodeable"], "Cannot be computed: value cannot be derived from data"),
+    -15: (["other"], "Cannot be computed: value cannot be derived from data"),
 }
 
 
@@ -104,6 +104,20 @@ QUESTION_SOURCE = re.compile(r"^(SAQ Q|[A-Z]{2}\s?\d)")
 IDENTIFIERS = {"DUPERSID", "DUID", "PID", "EVNTIDX", "FFEEIDX"}
 ADMINISTRATIVE = {"PANEL", "EVENTRN", "MPCELIG", "MPCDATA"}
 TOP_CODED_85 = {"AGE{yy}X", "AGE53X", "AGELAST"}
+# The self-administered questionnaire (SAQ): who was given it, in AHRQ's words (documentation, "Weights and
+# Response Rates for the Self-Administered Questionnaire").
+SAQ_ITEMS = {"ADNERV42", "ADHOPE42", "ADDPRS42", "ADPCFL42", "K6SUM42", "PHQ242"}
+SAQ_ROUNDS = {"2022": "Panel 27 Round 2, Panel 26 Round 4, and Panel 24 Round 8",
+              "2023": "Panel 27 Round 4 and Panel 28 Round 2",
+              "2024": "Panel 28 Round 4 and Panel 29 Round 2"}
+# What AHRQ's documentation says a constructed score is (section on the SAQ's mental-health items).
+DOC_DESCRIPTIONS = {
+    "K6SUM42": "The index, called K6SUM42, is a summation of the values of the six variables above. The higher the value "
+               "of K6SUM42, the greater the person's tendency towards psychological distress. [The six: ADNERV42, "
+               "ADHOPE42, ADREST42, ADSAD42, ADEFRT42, ADWRTH42, each 0-4.]",
+    "PHQ242": "PHQ242 is a summation of the values of the two variables above, with scores ranging from 0 through 6. The "
+              "higher the value of PHQ242, the greater the person's tendency towards depression. [The two: ADINTR42 "
+              "and ADDPRS42.]"}
 
 
 def kind_of(name, template, source):
@@ -123,7 +137,8 @@ def kind_of(name, template, source):
         return "administrative", None
     if source == "Constructed":
         return "computed", None
-    if source and QUESTION_SOURCE.match(source):
+    if source and QUESTION_SOURCE.match(source) and not name.endswith("X"):
+        # AHRQ: "Names of edited variables end in an X" (AGE24X, MARRY24X): edited or imputed, not direct answers.
         return "response", None
     return None, None
 
@@ -223,6 +238,12 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
     if ranges:
         # The codebook prints frequency bins ("0-4 AGE", "$1 - $812"), not a range; the record takes the range of
         # the values in the data that aren't listed codes (rule meps_range_from_data).
+        # A single value the codebook breaks out without a label (0 in K6SUM42, TOTEXP24, PERWT24F) is a value in the
+        # range, not a code.
+        values = [v for v in values if v["kind"] != "valid" or (v["label"] or "").strip()]
+        rec["values"] = values
+        if not values:
+            del rec["values"]
         listed_codes = {v["code"] for v in values}
         nums = [x for x in pd.to_numeric(col.dropna(), errors="coerce").dropna() if x not in listed_codes]
         lo, hi = (min(nums), max(nums)) if nums else (min(a for a, _ in ranges), max(b for _, b in ranges))
@@ -245,7 +266,23 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
               "availability": {"origin": "data_file", "source": sources["data"],
                                "note": "n counts the cases whose code isn't a reserved code."}}
     if measure:
-        fields["measure"] = {"origin": "hand", "author": spec["author"], "date": spec["date"]}
+        fields["measure"] = {"origin": "hand", "author": spec["author"], "date": spec["date"],
+                             "note": "Chosen when the variables were selected (build/slice.yaml), from the codebook "
+                                     "entry's codes and label; no other reason was recorded."}
+    if entry["name"] in SAQ_ITEMS:
+        rec["universe"] = (f"This questionnaire was administered in {SAQ_ROUNDS[release]} and was to be completed by "
+                           "each adult (person aged 18 or older) in the family.")
+        rec["universe_plain"] = (f"Adults (18 and older) in {SAQ_ROUNDS[release]}, the rounds that included the "
+                                 "self-administered questionnaire; persons without a positive SAQ weight are -1")
+        fields["universe"] = {"origin": "publisher", "source": sources["doc"],
+                              "location": "Weights and Response Rates for the Self-Administered Questionnaire"}
+        fields["universe_plain"] = {"origin": "publisher", "source": sources["doc"],
+                                    "note": "AHRQ: \"For persons who are not assigned a positive PSAQ weight, the PSAQ "
+                                            "variables are recoded to Inapplicable (-1).\""}
+    if entry["name"] in DOC_DESCRIPTIONS:
+        rec["description"] = DOC_DESCRIPTIONS[entry["name"]]
+        fields["description"] = {"origin": "publisher", "source": sources["doc"],
+                                 "note": "AHRQ's text; the names in brackets are the variables it lists just before."}
     vtype, kind_measure = kind_of(entry["name"], template, appendix.get(entry["name"]))
     kind_note = {"origin": "rule", "rule": "meps_variable_kind", "rule_version": RULE_VERSION, "source": sources["doc"],
                  "note": "From the name (PERWT and SAQWT weights, VARSTR and VARPSU, IDs, panel and round, IMPFLAG) "
@@ -280,7 +317,7 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
                                               + "; ".join(f"{c} {RESERVED[c][1]}" for c in reserved if c in RESERVED)}
     # C4 and C5, for variables whose codebook lists their values.
     if entry["values"] and rec["storage_type"] != "string":
-        listed = {v["code"] for v in values}
+        listed = {code_value(v["code"]) for v in entry["values"] if not as_range(v["code"])}
         extra = [(k, c) for k, c in counts.items()
                  if k not in listed and not (k != "." and any(a <= k <= b for a, b in ranges))]
         if extra:
@@ -383,12 +420,15 @@ def year_links(records, spec):
                         "relations": rel,
                         "origin": {"origin": "rule", "rule": "meps_year_suffix", "rule_version": RULE_VERSION,
                                    "source": f"meps-{b}-{table}-doc",
-                                   "note": "AHRQ's naming convention (documentation section 2.4): a name ending in "
-                                           "the year's digits names the same item each year, so the rule links "
-                                           "names that differ only in those digits, then compares the two codebook "
-                                           "entries (label, codes and their labels, range) and lists every difference "
-                                           "as a change. An alteration adds a new _Myy suffix, which this rule "
-                                           "doesn't match, so altered variables aren't linked."}})
+                                   "note": "AHRQ's naming (documentation section 2.4): names ending in the year's "
+                                           "two digits give the status as of December 31 of that year (TOTEXP24), and "
+                                           "AHRQ appends _Myy to a name when the variable's collection, universe or "
+                                           "categories were altered. AHRQ doesn't say that two years' variables are "
+                                           "the same item; this rule links a variable to the one in the next year's "
+                                           "file whose name is the same or differs only in the year's digits, then "
+                                           "compares the two codebook entries (label, codes and their labels, range, "
+                                           "who is included) and lists every difference as a change. A name with a "
+                                           "new _Myy suffix doesn't match, so altered variables aren't linked."}})
     return links
 
 
