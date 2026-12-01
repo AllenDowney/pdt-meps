@@ -18,6 +18,8 @@ AHRQ's data use agreement is in each file's documentation (section A): the data 
 
 ## How to get the data
 
+Start with [`USING.md`](USING.md): install the shared library and `load` variables by name, every release stacked, with a report of where each column came from.
+
 The files are listed in [`sources.yaml`](sources.yaml), with where to get each and its checksum: AHRQ posts each file's data (Stata and other formats), codebook and documentation at meps.ahrq.gov without registration. `make download ARGS=--accept-terms` fetches them; unzip each `.dta` and run `pdftotext -layout` on each PDF into `data/interim/` before `make build`.
 
 ## How to use the metadata
