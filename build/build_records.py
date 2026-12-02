@@ -342,8 +342,13 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
                         spec.get("roles") or {}, template)
     if role:
         rec["role"] = role
-        # The role's provenance (rule meps_role, or build/slice.yaml's roles by hand) isn't recorded per record:
-        # v0.4.0's schema has no provenance field for `role` (reported to main, Task 82).
+        fields["role"] = ({"origin": "rule", "rule": "meps_role", "rule_version": RULE_VERSION, "source": sources["doc"],
+                           "note": "From the ID list, the variable type, the label (edited or imputed) and the Source "
+                                   "column of the documentation's appendix."
+                                   + (f" Source: \"{appendix[entry['name']]}\"." if entry["name"] in appendix else "")}
+                          if how == "rule" else
+                          {"origin": "hand", "author": spec["roles_author"], "date": spec["roles_date"],
+                           "note": spec["roles_notes"].get(template, "")})
     if vtype == "imputation_flag":
         yy = f"{int(release) % 100:02d}"
         rec["flag_for"] = [n for n in names if re.match(rf"^OB[A-Z]{{2}}{yy}X$", n)]
