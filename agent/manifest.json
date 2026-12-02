@@ -1,7 +1,7 @@
 {
- "pdt_version": "0.2.15",
+ "pdt_version": "0.3.1",
  "inputs_sha256": "4309445556b67e3a1e5c24d2c4b516aa43181803c41d13488cc3b1dafe9e4f3b",
- "generator_sha256": "ef7c7df8b70c95d45792d6ad99e229093f75c627052a969f8c0c18056666a868",
+ "generator_sha256": "d27c38ec0f40c9aba200f8104e340ebfaf0785692f2a9cbc03f2b4658b5f77d0",
  "dataset": "meps",
  "max_tokens": 20000,
  "shards": [
@@ -29,7 +29,7 @@
      "path": "shards/table/2022-fyc.jsonl",
      "form": "jsonl",
      "variables": 38,
-     "tokens": 10343
+     "tokens": 10342
     },
     {
      "path": "shards/table/2022-fyc.txt",
@@ -103,7 +103,7 @@
      "path": "shards/table/2023-fyc.txt",
      "form": "txt",
      "variables": 38,
-     "tokens": 837
+     "tokens": 836
     }
    ]
   },
@@ -131,7 +131,7 @@
      "path": "shards/table/2023-ob.jsonl",
      "form": "jsonl",
      "variables": 45,
-     "tokens": 9226
+     "tokens": 9225
     },
     {
      "path": "shards/table/2023-ob.txt",
@@ -171,7 +171,7 @@
      "path": "shards/table/2024-fyc.txt",
      "form": "txt",
      "variables": 38,
-     "tokens": 837
+     "tokens": 836
     }
    ]
   },
@@ -254,7 +254,7 @@
      "path": "shards/scale/yes-no.txt",
      "form": "txt",
      "variables": 30,
-     "tokens": 699
+     "tokens": 698
     }
    ]
   }
