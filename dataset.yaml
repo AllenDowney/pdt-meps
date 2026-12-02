@@ -52,7 +52,8 @@ dimensions:
 design:
   weights:
   - PERWT24F
-  - SAQWT24F
+  - name: SAQWT24F
+    applies_to: [ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242]
   strata: VARSTR
   psu: VARPSU
   note: 'Each release names its own year''s weights; the year''s two digits are in the name. Pooling years, AHRQ
@@ -63,12 +64,14 @@ design:
     trend analyses".'
 releases:
 - id: '2022'
+  kind: wave
   label: MEPS 2022
   status: current
   design:
     weights:
     - PERWT22F
-    - SAQWT22F
+    - name: SAQWT22F
+      applies_to: [ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242]
     strata: VARSTR
     psu: VARPSU
     note: 'PERWT22F is the person weight. It is 0 for persons who weren''t in scope and responding for all of their
@@ -121,12 +124,14 @@ releases:
         whereas estimates of other variables must be weighted by PERWT22F to be nationally representative." The
         file includes the visits of persons with a weight of 0: 1,684 of the 151,263 visits, in the data.'
 - id: '2023'
+  kind: wave
   label: MEPS 2023
   status: current
   design:
     weights:
     - PERWT23F
-    - SAQWT23F
+    - name: SAQWT23F
+      applies_to: [ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242]
     strata: VARSTR
     psu: VARPSU
     note: 'PERWT23F is the person weight. It is 0 for persons who weren''t in scope and responding for all of their
@@ -179,12 +184,14 @@ releases:
         whereas estimates of other variables must be weighted by PERWT23F to be nationally representative." The
         file includes the visits of persons with a weight of 0: 1,361 of the 135,096 visits, in the data.'
 - id: '2024'
+  kind: wave
   label: MEPS 2024
   status: current
   design:
     weights:
     - PERWT24F
-    - SAQWT24F
+    - name: SAQWT24F
+      applies_to: [ADNERV42, ADHOPE42, ADDPRS42, ADPCFL42, K6SUM42, PHQ242]
     strata: VARSTR
     psu: VARPSU
     note: 'PERWT24F is the person weight. It is 0 for persons who weren''t in scope and responding for all of their

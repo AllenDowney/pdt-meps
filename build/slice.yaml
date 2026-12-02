@@ -55,3 +55,15 @@ fyc_variables:
   ERTOT{yy}: count
   IPDIS{yy}: count
   RXTOT{yy}: count
+
+# Roles (STANDARD §4.1) for the variables the build's rule meps_role can't place: AHRQ's appendix doesn't list them.
+roles_author: "Claude (PublicDataToolkit Task 82)"
+roles_date: "2026-12-02"
+roles:
+  TOTEXP{yy}: recode
+  TOTSLF{yy}: recode
+  OBVEXP{yy}: recode
+roles_notes:
+  TOTEXP{yy}: &exp 'recode: AHRQ (documentation, "Utilization and Expenditure Variables"): the expenditure variables are "derived from both HC and MPC responses".'
+  TOTSLF{yy}: *exp
+  OBVEXP{yy}: *exp

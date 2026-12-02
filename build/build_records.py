@@ -95,7 +95,10 @@ def appendix_sources(doc_text, names):
     out = {}
     for line in doc_text.splitlines():
         parts = re.split(r"\s{2,}", line.strip())
-        if len(parts) >= 3 and parts[0] in names and parts[0] not in out:
+        if len(parts) == 2 and parts[0] in names and parts[1].endswith(" Constructed"):
+            parts = [parts[0], parts[1][:-len(" Constructed")], "Constructed"]
+        if (len(parts) >= 3 and parts[0] in names and parts[0] not in out
+                and not re.match(r"^[$\d(]", parts[-1])):        # not a row of a table of estimates
             out[parts[0]] = parts[-1]
     return out
 
@@ -124,7 +127,7 @@ DOC_DESCRIPTIONS = {
               "and ADDPRS42.]"}
 
 
-def kind_of(name, template, source):
+def kind_of(name, template, source, label=""):
     """Rule meps_variable_kind: (variable_type, measure or None) from the name and the appendix's Source column.
     Weights (PERWT, SAQWT), VARSTR and VARPSU, the IDs assigned in sampling, panel and round, IMPFLAG; then
     "Constructed" is computed and a question number is a response. Other sources ("Assigned in sampling" for
@@ -141,9 +144,35 @@ def kind_of(name, template, source):
         return "administrative", None
     if source == "Constructed":
         return "computed", None
-    if source and QUESTION_SOURCE.match(source) and not name.endswith("X"):
-        # AHRQ: "Names of edited variables end in an X" (AGE24X, MARRY24X): edited or imputed, not direct answers.
+    if source and QUESTION_SOURCE.match(source) and "EDITED" not in (label or "").upper():
+        # AHRQ: "Names of edited variables end in an X and are described as such in the variable label"
+        # (AGE24X, "(EDITED/IMPUTED)"): edited or imputed, not direct answers. SEX and HIBPDX end in X too.
         return "response", None
+    return None, None
+
+
+ROLE_OF_TYPE = {"weight": "weight", "design": "design", "imputation_flag": "flag", "computed": "recode",
+                "administrative": "administrative", "response": "answer"}
+
+
+def role_of(name, vtype, measure, source, label, hand_roles, template):
+    """Rule meps_role: the record's role (STANDARD §4.1) from what the build knows. IDs are identifiers; the
+    variable type gives weight, design, flag, recode (AHRQ's "Constructed"), administrative and answer (a question
+    number); an edited or imputed variable (its label says so), one AHRQ derives from other variables or by the
+    interview program ("CAPI derived", "CP Section (Edited)", or a list of variable names), is a recode; a
+    variable assigned in sampling that isn't an ID (REGION) is observed. Anything else takes its role from
+    build/slice.yaml's roles (hand). Returns (role, how): how is "rule" or "hand"."""
+    if name in IDENTIFIERS or measure == "identifier":
+        return "identifier", "rule"
+    if vtype in ROLE_OF_TYPE:
+        return ROLE_OF_TYPE[vtype], "rule"
+    if "EDITED" in (label or "").upper() or (source and (source in ("CAPI derived", "CP Section (Edited)")
+                                                         or re.match(r"^[A-Z]+\d*X?,", source))):
+        return "recode", "rule"
+    if source and source.lower() == "assigned in sampling":
+        return "observed", "rule"
+    if template in hand_roles:
+        return hand_roles[template], "hand"
     return None, None
 
 
@@ -297,7 +326,7 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
         rec["description"] = DOC_DESCRIPTIONS[entry["name"]]
         fields["description"] = {"origin": "publisher", "source": sources["doc"],
                                  "note": "AHRQ's text; the names in brackets are the variables it lists just before."}
-    vtype, kind_measure = kind_of(entry["name"], template, appendix.get(entry["name"]))
+    vtype, kind_measure = kind_of(entry["name"], template, appendix.get(entry["name"]), rec.get("label"))
     kind_note = {"origin": "rule", "rule": "meps_variable_kind", "rule_version": RULE_VERSION, "source": sources["doc"],
                  "note": "From the name (PERWT and SAQWT weights, VARSTR and VARPSU, IDs, panel and round, IMPFLAG) "
                          "and the Source column of the documentation's appendix: \"Constructed\" is computed, a "
@@ -309,6 +338,12 @@ def build_record(release, table, entry, col, sources, reserved, doc_page, measur
     if kind_measure and not measure:
         rec["measure"] = kind_measure
         fields["measure"] = kind_note
+    role, how = role_of(entry["name"], vtype, rec.get("measure"), appendix.get(entry["name"]), rec.get("label"),
+                        spec.get("roles") or {}, template)
+    if role:
+        rec["role"] = role
+        # The role's provenance (rule meps_role, or build/slice.yaml's roles by hand) isn't recorded per record:
+        # v0.4.0's schema has no provenance field for `role` (reported to main, Task 82).
     if vtype == "imputation_flag":
         yy = f"{int(release) % 100:02d}"
         rec["flag_for"] = [n for n in names if re.match(rf"^OB[A-Z]{{2}}{yy}X$", n)]
