@@ -1,7 +1,7 @@
 {
- "pdt_version": "0.4.1",
+ "pdt_version": "0.4.2",
  "inputs_sha256": "1f931c9f308fd43017545c2e2d38b447aef576443332ddc312b6405ed62eebfd",
- "generator_sha256": "1b0ddb12c6950d0a68a5a8bd7334347977df0b736af5af0dc30ac4dfc03565a9",
+ "generator_sha256": "cc3e2a5bd255a7a81368f454d6ccdd247fbe61ac41fb959dfa1423774bb91512",
  "dataset": "meps",
  "max_tokens": 20000,
  "shards": [
