@@ -44,6 +44,15 @@ terms:
     Medical Expenditure Panel Survey as the source." The data files, codebooks and documentation are published by
     AHRQ on that site, so they and pdt-meps''s records of them may be shared. pdt-meps cites AHRQ and MEPS on every
     page and in every data file''s notice.'
+pooling:
+  text: '"It is valid to pool multiple years of MEPS HC data and keep all observations in the analysis because
+    each year of the MEPS HC is designed to be nationally representative", but standard errors need a common variance
+    structure. Years from 2019 on, like those here, pool with the annual files'' VARSTR and VARPSU; pooling any of them
+    with an earlier year takes STRA9624 and PSU9624 from the HC-036 file instead, merged by DUPERSID and PANEL. "It is
+    generally recommended that analysts adjust the analytic weight variable by dividing it by the number of years being
+    pooled", so totals are average annual ones; for a total over the whole pooled period, the weight is not divided.'
+  source: meps-hc036-doc
+  location: sections C.1.0, C.3.0 and C.4.0
 dimensions:
   wave:
     label: year

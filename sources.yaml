@@ -268,3 +268,20 @@ sources:
   sha256: 39b1d09581b04d0c8db1ca5892dbee8ccba18aabc5881eb4881c90f8cb14b7a3
   note: 'The download page: no login, click-through or terms; the terms are in each file''s documentation (section
     A).'
+- id: meps-hc036-doc
+  title: 'MEPS HC-036: 1996-2024 Pooled Linkage Variance Estimation File, documentation (August 2026)'
+  kind: other
+  format: pdf
+  url: https://meps.ahrq.gov/data_stats/download_data/pufs/h036/h36u24doc.pdf
+  path: data/raw/h36u24doc.pdf
+  releases:
+  - '2022'
+  - '2023'
+  - '2024'
+  redistribution: ship
+  acquisition: automated
+  fetched_on: '2026-12-03'
+  bytes: 339850
+  sha256: 352d072f03b67c638f3adf09c2256426e6b613d85a3b4e8ade17405990941d20
+  note: AHRQ's guidance for pooling years (sections C.1.0 and C.4.0), quoted in dataset.yaml's pooling. The HC-036
+    data file itself (STRA9624, PSU9624) isn't in pdt-meps.
